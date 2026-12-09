@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Monitoring Mutasi & Pelatihan ASN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --bg: #0b0e14;
+        --sf: #121722;
+        --el: #19202e;
+        --bd: #263042;
+        --tx: #f1f5f9;
+        --mu: #94a3b8;
+        --ac: #ff4757;
+        --ach: #ff6b81;
+        --acs: rgba(255, 71, 87, 0.14);
+        --amb: #f59e0b;
+        --ambs: rgba(245, 158, 11, 0.14);
+        --grn: #10b981;
+        --blu: #38bdf8;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--tx);
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+      }
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand-badge {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--ac), #c0392b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 18px;
+        color: #fff;
+      }
+      .brand h1 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .brand p {
+        font-size: 13px;
+        color: var(--mu);
+      }
+      .file-pill {
+        display: inline-flex;
+        gap: 8px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        color: var(--mu);
+      }
+      .file-pill strong {
+        color: var(--tx);
+      }
+      .upload-card {
+        background: var(--sf);
+        border: 2px dashed var(--bd);
+        border-radius: 16px;
+        padding: 36px 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-bottom: 24px;
+      }
+      .upload-card:hover,
+      .upload-card.dragover {
+        border-color: var(--ac);
+        background: rgba(255, 71, 87, 0.05);
+      }
+      .upload-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 12px;
+        border-radius: 14px;
+        background: var(--acs);
+        color: var(--ac);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+      }
+      .upload-card h2 {
+        font-size: 17px;
+        margin-bottom: 6px;
+      }
+      .upload-card p {
+        font-size: 13px;
+        color: var(--mu);
+        max-width: 560px;
+        margin: 0 auto 16px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font: 700 13px inherit;
+        font-family: inherit;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: 0.18s;
+      }
+      .btn-primary {
+        background: var(--ac);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: var(--ach);
+      }
+      .btn-secondary {
+        background: var(--el);
+        color: var(--tx);
+        border-color: var(--bd);
+      }
+      .btn-secondary:hover {
+        border-color: var(--mu);
+      }
+      .btn-success {
+        background: var(--grn);
+        color: #052e16;
+      }
+      .btn-success:hover {
+        filter: brightness(1.08);
+      }
+      .dashboard {
+        display: none;
+      }
+      .dashboard.active {
+        display: block;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .stat-card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .stat-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--mu);
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .stat-sub {
+        font-size: 12px;
+        color: var(--mu);
+        margin-top: 6px;
+      }
+      .notice {
+        font-size: 12.5px;
+        color: #fbbf24;
+        background: var(--ambs);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-radius: 10px;
+        padding: 9px 14px;
+        margin-bottom: 16px;
+      }
+      .tabs-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .tabs {
+        display: inline-flex;
+        background: var(--sf);
+        padding: 5px;
+        border-radius: 12px;
+        border: 1px solid var(--bd);
+        gap: 4px;
+      }
+      .tab-btn {
+        padding: 9px 16px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--mu);
+        font: 700 13px inherit;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .tab-btn.active {
+        background: var(--ac);
+        color: #fff;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .units {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+      .units span.lbl {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mu);
+        margin-right: 4px;
+      }
+      .controls-card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+      }
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+      }
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mu);
+      }
+      .input,
+      .select {
+        background: var(--el);
+        border: 1px solid var(--bd);
+        color: var(--tx);
+        padding: 9px 12px;
+        border-radius: 9px;
+        font: 600 13px inherit;
+        font-family: inherit;
+        outline: none;
+      }
+      .input:focus,
+      .select:focus {
+        border-color: var(--ac);
+      }
+      .input-sm {
+        width: 95px;
+      }
+      .input-search {
+        min-width: 250px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .chip {
+        background: var(--el);
+        border: 1px solid var(--bd);
+        color: var(--mu);
+        padding: 6px 11px;
+        border-radius: 8px;
+        font: 700 12px inherit;
+        font-family: inherit;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .chip:hover,
+      .chip.active {
+        border-color: var(--ac);
+        color: #fff;
+        background: var(--acs);
+      }
+      .table-wrapper {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .table-scroll {
+        overflow-x: auto;
+        max-height: 620px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+      }
+      thead {
+        background: var(--el);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      th {
+        padding: 13px 14px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--mu);
+        border-bottom: 1px solid var(--bd);
+        white-space: nowrap;
+      }
+      th[data-sort] {
+        cursor: pointer;
+        user-select: none;
+      }
+      th[data-sort]:hover {
+        color: var(--tx);
+      }
+      th.asc::after {
+        content: " ▲";
+      }
+      th.desc::after {
+        content: " ▼";
+      }
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .mono {
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--mu);
+      }
+      .badge {
+        display: inline-flex;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .b-amb {
+        background: var(--ambs);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .b-neu {
+        background: var(--el);
+        color: var(--mu);
+        border: 1px solid var(--bd);
+      }
+      .b-grn {
+        background: rgba(16, 185, 129, 0.14);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+      .b-blu {
+        background: rgba(56, 189, 248, 0.14);
+        color: var(--blu);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+      }
+      .b-red {
+        background: var(--acs);
+        color: var(--ach);
+        border: 1px solid rgba(255, 71, 87, 0.3);
+      }
+      .warn {
+        color: #fbbf24;
+        font-size: 11px;
+        font-weight: 700;
+        display: block;
+        margin-top: 2px;
+      }
+      .link-drive {
+        color: var(--blu);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .link-drive:hover {
+        text-decoration: underline;
+      }
+      .empty-state {
+        padding: 40px 20px;
+        text-align: center;
+        color: var(--mu);
+      }
+      .hidden {
+        display: none !important;
+      }
+      .print-only {
+        display: none;
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #000;
+        }
+        .container {
+          padding: 0;
+          max-width: none;
+        }
+        .no-print,
+        .upload-card,
+        .tabs-bar,
+        .controls-card,
+        .units,
+        .header .file-pill {
+          display: none !important;
+        }
+        .print-only {
+          display: block;
+          font-size: 12px;
+          margin-bottom: 10px;
+        }
+        .stat-card,
+        .table-wrapper {
+          background: #fff;
+          border-color: #999;
+        }
+        .stat-value,
+        td,
+        th,
+        .brand h1 {
+          color: #000;
+        }
+        .table-scroll {
+          max-height: none;
+          overflow: visible;
+        }
+        thead {
+          position: static;
+          background: #eee;
+        }
+        .badge {
+          border: 1px solid #666;
+          color: #000;
+          background: #fff;
+        }
+        .mono,
+        .stat-label,
+        .stat-sub,
+        .brand p {
+          color: #333;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-badge">ASN</div>
+          <div>
+            <h1>Sistem Screening Mutasi & Pelatihan ASN</h1>
+            <p>
+              Analisis Masa Kerja & Kebutuhan Pengembangan Kompetensi Pegawai
+            </p>
+          </div>
+        </div>
+        <div id="fileInfoPill" class="file-pill hidden">
+          <span>File aktif:</span><strong id="activeFileName">-</strong
+          ><span id="activeSheetCount"></span>
+        </div>
+      </header>
+
+      <section id="uploadZone" class="upload-card no-print">
+        <div class="upload-icon">XLS</div>
+        <h2>Unggah File Data Master ASN (.xlsx / .xls)</h2>
+        <p>
+          Mendukung format tabel KUA / Kemenag dengan ratusan hingga ribuan
+          baris pegawai serta multi-sheet. Semua data diproses langsung di
+          browser Anda secara aman dan offline.
+        </p>
+        <button type="button" class="btn btn-primary" id="btnChooseFile">
+          Pilih File Excel
+        </button>
+        <input
+          type="file"
+          id="excelInput"
+          accept=".xlsx,.xls,.csv"
+          class="hidden"
+        />
+      </section>
+
+      <main id="dashboard" class="dashboard">
+        <div class="print-only" id="printHeader"></div>
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Pegawai</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-sub" id="statUnitSub">Seluruh unit</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Memenuhi Syarat Mutasi</div>
+            <div class="stat-value" style="color: #fbbf24" id="statMutasiYes">
+              0
+            </div>
+            <div class="stat-sub" id="statThresholdSub"></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pelatihan Pengembangan</div>
+            <div class="stat-value" style="color: #34d399" id="statDev">0</div>
+            <div class="stat-sub">
+              MOOC, BDK, Bimtek, dll. (di luar diklat dasar)
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Perlu / Mengajukan Pelatihan</div>
+            <div class="stat-value" style="color: #fb923c" id="statNeed">0</div>
+            <div class="stat-sub" id="statNeedSub"></div>
+          </div>
+        </section>
+        <div id="notice" class="notice no-print hidden"></div>
+
+        <div class="tabs-bar no-print">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="mutasi">
+              1. Screening Mutasi
+            </button>
+            <button type="button" class="tab-btn" data-tab="pelatihan">
+              2. Monitoring Pelatihan
+            </button>
+          </div>
+          <div class="actions">
+            <select
+              id="unitFilter"
+              class="select"
+              aria-label="Filter unit"
+            ></select>
+            <button type="button" class="btn btn-secondary" id="btnPrint">
+              Cetak
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnReloadFile">
+              Ganti File
+            </button>
+            <button type="button" class="btn btn-success" id="btnExportExcel">
+              Download Hasil (.xlsx)
+            </button>
+          </div>
+        </div>
+        <div id="unitSummary" class="units no-print hidden"></div>
+
+        <section id="tabMutasi">
+          <div class="controls-card">
+            <div class="controls-row">
+              <div class="field-group">
+                <label for="minYearsInput">Minimal Tahun</label
+                ><input
+                  type="number"
+                  id="minYearsInput"
+                  class="input input-sm"
+                  min="0"
+                  max="50"
+                  value="5"
+                />
+              </div>
+              <div class="field-group">
+                <label for="minMonthsInput">Tambahan Bulan</label
+                ><input
+                  type="number"
+                  id="minMonthsInput"
+                  class="input input-sm"
+                  min="0"
+                  max="11"
+                  value="0"
+                />
+              </div>
+              <div class="field-group">
+                <label>Pilih Cepat Tahun</label>
+                <div class="chips" id="yearPresets">
+                  <button type="button" class="chip" data-total="3">
+                    3 Bln</button
+                  ><button type="button" class="chip" data-total="6">
+                    6 Bln</button
+                  ><button type="button" class="chip" data-total="12">
+                    1 Thn</button
+                  ><button type="button" class="chip" data-total="24">
+                    2 Thn</button
+                  ><button type="button" class="chip" data-total="36">
+                    3 Thn</button
+                  ><button type="button" class="chip active" data-total="60">
+                    5 Thn</button
+                  ><button type="button" class="chip" data-total="96">
+                    8 Thn</button
+                  ><button type="button" class="chip" data-total="120">
+                    10 Thn
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group" style="flex: 1">
+                <label for="mutasiSearchInput"
+                  >Cari Nama / NIP / Jabatan / Unit</label
+                ><input
+                  type="text"
+                  id="mutasiSearchInput"
+                  class="input input-search"
+                  placeholder="Ketik kata kunci pencarian..."
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            id="resultInfo"
+            style="font-size: 13px; color: var(--mu); margin: 0 2px 10px"
+          ></div>
+          <div class="table-wrapper">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th data-sort="nama">Nama Pegawai</th>
+                    <th>NIP</th>
+                    <th data-sort="golongan">Gol</th>
+                    <th data-sort="jabatan">Jabatan</th>
+                    <th data-sort="tempatTugas">Tempat Tugas</th>
+                    <th data-sort="totalBulan">Masa Kerja</th>
+                    <th data-sort="totalBulan">Total Bulan</th>
+                    <th>Status Mutasi</th>
+                    <th>Kelebihan dari Batas</th>
+                  </tr>
+                </thead>
+                <tbody id="mutasiTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tabPelatihan" class="hidden">
+          <div class="controls-card">
+            <div class="chips" style="margin-bottom: 14px">
+              <button type="button" class="chip active" data-train-filter="ALL">
+                Semua
+              </button>
+              <button type="button" class="chip" data-train-filter="DEV">
+                Sudah Pengembangan
+              </button>
+              <button type="button" class="chip" data-train-filter="BASIC">
+                Hanya Diklat Dasar
+              </button>
+              <button type="button" class="chip" data-train-filter="NONE">
+                Belum Ada Riwayat
+              </button>
+              <button type="button" class="chip" data-train-filter="REQ">
+                Mengajukan di Harapan
+              </button>
+            </div>
+            <div class="controls-row">
+              <div class="field-group" style="flex: 1">
+                <label for="trainSearchInput"
+                  >Cari Nama / NIP / Jenis Pelatihan / Harapan</label
+                ><input
+                  type="text"
+                  id="trainSearchInput"
+                  class="input input-search"
+                  placeholder="Contoh: MOOC, Latsar, Penghulu, atau nama pegawai..."
+                />
+              </div>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Pegawai</th>
+                    <th>Jabatan & Unit</th>
+                    <th>Status Pelatihan</th>
+                    <th>Riwayat Pelatihan</th>
+                    <th>Harapan / Kebutuhan</th>
+                  </tr>
+                </thead>
+                <tbody id="trainTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      /* ===== Pengaturan (mudah diubah setelah review dengan Ibu) ===== */
+      // Kata-kata yang dianggap diklat DASAR (wajib/awal), bukan pengembangan:
+      const BASIC_WORDS = [
+        "diklatsar",
+        "latsar",
+        "prajabatan",
+        "orientasi",
+        "cpns",
+        "pppk",
+      ];
+      // Kata di kolom HARAPAN yang dianggap mengajukan pelatihan:
+      const REQ_REGEX =
+        /pelatihan|diklat|bimtek|upgrading|skill|kursus|workshop/i;
+
+      const BASIC_G = new RegExp(BASIC_WORDS.join("|"), "gi");
+      const BASIC_T = new RegExp(BASIC_WORDS.join("|"), "i");
+
+      let allEmployees = [],
+        currentTab = "mutasi",
+        trainFilter = "ALL",
+        loadedFileName = "",
+        dupCount = 0;
+      let sort = { key: "totalBulan", dir: -1 };
+      const $ = (id) => document.getElementById(id);
+      const excelInput = $("excelInput"),
+        uploadZone = $("uploadZone"),
+        dashboard = $("dashboard");
+      const minYearsInput = $("minYearsInput"),
+        minMonthsInput = $("minMonthsInput");
+      const mutasiSearch = $("mutasiSearchInput"),
+        trainSearch = $("trainSearchInput"),
+        unitFilter = $("unitFilter");
+
+      /* ===== Upload ===== */
+      $("btnChooseFile").addEventListener("click", (e) => {
+        e.stopPropagation();
+        excelInput.click();
+      });
+      $("btnReloadFile").addEventListener("click", () => {
+        excelInput.value = "";
+        excelInput.click();
+      });
+      uploadZone.addEventListener("click", () => excelInput.click());
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+      uploadZone.addEventListener("dragleave", () =>
+        uploadZone.classList.remove("dragover"),
+      );
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+      excelInput.addEventListener("change", (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+      });
+
+      const norm = (v) =>
+        v === null || v === undefined ? "" : String(v).trim();
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      const toNum = (v) => {
+        const n = parseInt(String(v ?? "").replace(/[^\d-]/g, ""), 10);
+        return Number.isNaN(n) || n < 0 ? 0 : n;
+      };
+
+      function classifyTraining(raw) {
+        const t = norm(raw);
+        if (!t || /^(-|belum|tidak ada)$/i.test(t)) return "NONE";
+        if (/^https?:\/\//i.test(t)) return "DEV";
+        const rest = t.replace(BASIC_G, "").replace(/[^a-z0-9]/gi, "");
+        if (rest.length >= 3) return "DEV";
+        return BASIC_T.test(t) ? "BASIC" : "NONE";
+      }
+
+      /* ===== Pembaca Excel ===== */
+      function detectColumns(rows, r) {
+        const up = (rows[r] || []).map((c) => norm(c).toUpperCase());
+        const find = (fn) => up.findIndex(fn);
+        const map = {
+          nama: find((c) => c === "NAMA" || c === "NAMA PEGAWAI"),
+          nip: find((c) => c === "NIP"),
+        };
+        const g = find((c) => c.includes("GOLONGAN")),
+          j = find((c) => c.includes("JABATAN")),
+          u = find(
+            (c) => c.includes("TEMPAT TUGAS") || c.includes("UNIT KERJA"),
+          );
+        const mk = find((c) => c.includes("MASA KERJA")),
+          p = find((c) => c.includes("PELATIHAN")),
+          h = find((c) => c.includes("HARAPAN"));
+        const sub = (rows[r + 1] || []).map((c) => norm(c).toUpperCase());
+        const ty = sub.findIndex((c) => c === "TAHUN"),
+          bl = sub.findIndex((c) => c === "BULAN");
+        return {
+          nama: map.nama,
+          nip: map.nip,
+          golongan: g !== -1 ? g : 3,
+          jabatan: j !== -1 ? j : 4,
+          tempatTugas: u !== -1 ? u : 5,
+          tahun: ty !== -1 ? ty : mk !== -1 ? mk : 6,
+          bulan: bl !== -1 ? bl : mk !== -1 ? mk + 1 : 7,
+          pelatihan: p !== -1 ? p : 14,
+          harapan: h !== -1 ? h : 23,
+        };
+      }
+      const isHeaderRow = (row) => {
+        const u = (row || []).map((c) => norm(c).toUpperCase());
+        return (
+          u.some((c) => c === "NAMA" || c === "NAMA PEGAWAI") &&
+          u.includes("NIP")
+        );
+      };
+
+      function extractEmployees(rows, sheetName, seen) {
+        let col = {
+          nama: 1,
+          nip: 2,
+          golongan: 3,
+          jabatan: 4,
+          tempatTugas: 5,
+          tahun: 6,
+          bulan: 7,
+          pelatihan: 14,
+          harapan: 23,
+        };
+        const out = [];
+        let inFooter = false;
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r] || [];
+          if (isHeaderRow(row)) {
+            col = detectColumns(rows, r);
+            inFooter = false;
+            continue;
+          }
+          const first = norm(row[0]).toLowerCase();
+          if (first.startsWith("petunjuk pengisian")) {
+            inFooter = true;
+            continue;
+          }
+          if (inFooter || first.startsWith("kolom ")) continue;
+          const nama = norm(row[col.nama]);
+          if (!nama || nama === "2" || nama.toUpperCase() === "NAMA") continue;
+          const nip = norm(row[col.nip]);
+          if (nip && seen.has(nip)) {
+            dupCount++;
+            continue;
+          }
+          if (nip) seen.add(nip);
+          const rawT = norm(row[col.tahun]),
+            rawB = norm(row[col.bulan]);
+          const tahun = toNum(rawT),
+            bulan = toNum(rawB);
+          const pel = norm(row[col.pelatihan]),
+            har = norm(row[col.harapan]);
+          const trainClass = classifyTraining(pel);
+          const requested = REQ_REGEX.test(har);
+          out.push({
+            nama,
+            nip: nip || "-",
+            golongan: norm(row[col.golongan]) || "-",
+            jabatan: norm(row[col.jabatan]) || "-",
+            tempatTugas: norm(row[col.tempatTugas]) || sheetName,
+            tahun,
+            bulan,
+            totalBulan: tahun * 12 + bulan,
+            incomplete: rawT === "" || rawB === "",
+            pelatihan: pel || "-",
+            harapan: har || "-",
+            trainClass,
+            requested,
+            needsTraining: trainClass !== "DEV" || requested,
+          });
+        }
+        return out;
+      }
+
+      function handleFile(file) {
+        loadedFileName = file.name;
+        dupCount = 0;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const wb = XLSX.read(new Uint8Array(e.target.result), {
+            type: "array",
+          });
+          const seen = new Set();
+          let list = [];
+          wb.SheetNames.forEach((n) => {
+            list = list.concat(
+              extractEmployees(
+                XLSX.utils.sheet_to_json(wb.Sheets[n], {
+                  header: 1,
+                  defval: "",
+                }),
+                n,
+                seen,
+              ),
+            );
+          });
+          if (!list.length) {
+            alert(
+              "Data pegawai tidak ditemukan. Pastikan format kolom Excel sesuai standar Master Data ASN.",
+            );
+            return;
+          }
+          allEmployees = list;
+          $("activeFileName").textContent = loadedFileName;
+          $("activeSheetCount").textContent = `(${wb.SheetNames.length} Sheet)`;
+          $("fileInfoPill").classList.remove("hidden");
+          const units = [...new Set(list.map((x) => x.tempatTugas))].sort(
+            (a, b) => a.localeCompare(b),
+          );
+          unitFilter.innerHTML =
+            '<option value="ALL">Semua Unit</option>' +
+            units
+              .map((u) => `<option value="${esc(u)}">${esc(u)}</option>`)
+              .join("");
+          unitFilter.classList.toggle("hidden", units.length < 2);
+          uploadZone.classList.add("hidden");
+          dashboard.classList.add("active");
+          renderAll();
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      /* ===== Logika ===== */
+      function threshold() {
+        let y = parseInt(minYearsInput.value, 10);
+        if (Number.isNaN(y) || y < 0) y = 0;
+        let m = parseInt(minMonthsInput.value, 10);
+        if (Number.isNaN(m) || m < 0) m = 0;
+        if (m > 11) m = 11;
+        if (y * 12 + m < 3) {
+          y = 0;
+          m = 3;
+        } // batas terendah: 3 bulan
+        minYearsInput.value = y;
+        minMonthsInput.value = m;
+        return { y, m, total: y * 12 + m };
+      }
+      const fmtDur = (n) => {
+        const y = Math.floor(n / 12),
+          m = n % 12;
+        return (
+          [y ? y + " Thn" : "", m ? m + " Bln" : ""]
+            .filter(Boolean)
+            .join(" ") || "0 Bln"
+        );
+      };
+      const scope = () =>
+        allEmployees.filter(
+          (e) =>
+            unitFilter.value === "ALL" || e.tempatTugas === unitFilter.value,
+        );
+
+      function mutasiData() {
+        const th = threshold().total,
+          q = mutasiSearch.value.trim().toLowerCase();
+        const k = sort.key;
+        return scope()
+          .map((e) => ({
+            ...e,
+            ok: e.totalBulan >= th,
+            over: e.totalBulan - th,
+          }))
+          .filter(
+            (e) =>
+              e.ok &&
+              (!q ||
+                `${e.nama} ${e.nip} ${e.jabatan} ${e.tempatTugas} ${e.golongan}`
+                  .toLowerCase()
+                  .includes(q)),
+          )
+          .sort(
+            (a, b) =>
+              (typeof a[k] === "number"
+                ? a[k] - b[k]
+                : String(a[k]).localeCompare(String(b[k]))) * sort.dir,
+          );
+      }
+      function trainData() {
+        const q = trainSearch.value.trim().toLowerCase();
+        return scope().filter((e) => {
+          if (
+            trainFilter === "REQ"
+              ? !e.requested
+              : trainFilter !== "ALL" && e.trainClass !== trainFilter
+          )
+            return false;
+          return (
+            !q ||
+            `${e.nama} ${e.nip} ${e.jabatan} ${e.tempatTugas} ${e.pelatihan} ${e.harapan}`
+              .toLowerCase()
+              .includes(q)
+          );
+        });
+      }
+
+      /* ===== Tampilan ===== */
+      function renderStats() {
+        const s = scope(),
+          t = threshold();
+        const dev = s.filter((e) => e.trainClass === "DEV").length,
+          basic = s.filter((e) => e.trainClass === "BASIC").length,
+          none = s.filter((e) => e.trainClass === "NONE").length;
+        $("statTotal").textContent = s.length.toLocaleString("id-ID");
+        $("statUnitSub").textContent =
+          unitFilter.value === "ALL"
+            ? "Seluruh unit terbaca"
+            : unitFilter.value;
+        $("statMutasiYes").textContent = s
+          .filter((e) => e.totalBulan >= t.total)
+          .length.toLocaleString("id-ID");
+        $("statThresholdSub").textContent =
+          `Minimal ${fmtDur(t.total)} (${t.total} Bulan)`;
+        $("statDev").textContent = dev;
+        $("statNeed").textContent = s.filter((e) => e.needsTraining).length;
+        $("statNeedSub").textContent =
+          `Hanya diklat dasar: ${basic} · Belum ada: ${none} · atau mengusulkan di Harapan`;
+        const inc = s.filter((e) => e.incomplete).length,
+          msgs = [];
+        if (inc)
+          msgs.push(
+            `${inc} pegawai masa kerjanya tidak lengkap (kolom Tahun/Bulan kosong, dihitung 0) — ditandai ⚠ di tabel.`,
+          );
+        if (dupCount)
+          msgs.push(`${dupCount} baris dengan NIP ganda diabaikan.`);
+        $("notice").textContent = msgs.join(" ");
+        $("notice").classList.toggle("hidden", !msgs.length);
+        $("printHeader").textContent =
+          `${loadedFileName} — ${unitFilter.value === "ALL" ? "Semua unit" : unitFilter.value} — Syarat mutasi: minimal ${fmtDur(t.total)} — dicetak ${new Date().toLocaleDateString("id-ID")}`;
+      }
+      function renderUnits() {
+        const th = threshold().total,
+          map = {};
+        allEmployees.forEach((e) => {
+          const u =
+            map[e.tempatTugas] || (map[e.tempatTugas] = { n: 0, ok: 0 });
+          u.n++;
+          if (e.totalBulan >= th) u.ok++;
+        });
+        const names = Object.keys(map).sort();
+        const box = $("unitSummary");
+        box.classList.toggle("hidden", names.length < 2);
+        box.innerHTML =
+          '<span class="lbl">Per unit (memenuhi syarat / total):</span>' +
+          names
+            .map(
+              (n) =>
+                `<button type="button" class="chip${unitFilter.value === n ? " active" : ""}" data-unit="${esc(n)}">${esc(n)}: ${map[n].ok}/${map[n].n}</button>`,
+            )
+            .join("");
+      }
+      function renderMutasi() {
+        const rows = mutasiData(),
+          tb = $("mutasiTableBody"),
+          th = threshold().total;
+        $("resultInfo").textContent =
+          `Menampilkan ${rows.length} pegawai dengan masa kerja minimal ${fmtDur(th)} (${th} bulan) — pegawai yang belum memenuhi syarat tidak ditampilkan.`;
+        document
+          .querySelectorAll("th[data-sort]")
+          .forEach((h) => h.classList.remove("asc", "desc"));
+        document
+          .querySelectorAll(`th[data-sort="${sort.key}"]`)
+          .forEach((h) => h.classList.add(sort.dir === 1 ? "asc" : "desc"));
+        if (!rows.length) {
+          tb.innerHTML = `<tr><td colspan="10" class="empty-state">Tidak ada pegawai dengan masa kerja minimal ${fmtDur(th)}. Coba turunkan batas waktunya.</td></tr>`;
+          return;
+        }
+        tb.innerHTML = rows
+          .map(
+            (
+              e,
+              i,
+            ) => `<tr><td>${i + 1}</td><td><strong>${esc(e.nama)}</strong></td><td class="mono">${esc(e.nip)}</td><td><span class="badge b-neu">${esc(e.golongan)}</span></td><td>${esc(e.jabatan)}</td><td>${esc(e.tempatTugas)}</td>
+    <td><strong>${e.tahun} Thn ${e.bulan} Bln</strong>${e.incomplete ? '<span class="warn" title="Kolom Tahun atau Bulan kosong, dihitung 0">⚠ data tidak lengkap</span>' : ""}</td><td class="mono">${e.totalBulan} Bln</td>
+    <td>${e.ok ? '<span class="badge b-amb">Wajib / Siap Mutasi</span>' : '<span class="badge b-neu">Belum Memenuhi Syarat</span>'}</td><td style="color:var(--mu)">${e.over > 0 ? "+" + fmtDur(e.over) : "Tepat di batas"}</td></tr>`,
+          )
+          .join("");
+      }
+      const TRAIN_BADGE = {
+        DEV: '<span class="badge b-grn">Sudah Pengembangan</span>',
+        BASIC: '<span class="badge b-blu">Hanya Diklat Dasar</span>',
+        NONE: '<span class="badge b-red">Belum Ada Riwayat</span>',
+      };
+      function renderTrain() {
+        const rows = trainData(),
+          tb = $("trainTableBody");
+        if (!rows.length) {
+          tb.innerHTML =
+            '<tr><td colspan="6" class="empty-state">Tidak ada data pelatihan yang sesuai filter.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows
+          .map(
+            (
+              e,
+              i,
+            ) => `<tr><td>${i + 1}</td><td><strong>${esc(e.nama)}</strong><br><span class="mono">${esc(e.nip)}</span></td>
+    <td>${esc(e.jabatan)}<br><span style="font-size:12px;color:var(--mu)">${esc(e.tempatTugas)}</span></td>
+    <td>${TRAIN_BADGE[e.trainClass]} ${e.requested ? '<span class="badge b-amb">Mengajukan Pelatihan</span>' : ""}</td>
+    <td style="max-width:380px">${e.pelatihan === "-" ? '<span style="color:var(--mu)">-</span>' : /^https?:\/\//i.test(e.pelatihan) ? `<a class="link-drive" href="${esc(e.pelatihan)}" target="_blank" rel="noopener noreferrer">Lihat Dokumen Pelatihan (Drive)</a>` : esc(e.pelatihan)}</td>
+    <td style="max-width:320px;color:var(--mu)">${esc(e.harapan)}</td></tr>`,
+          )
+          .join("");
+      }
+      function renderAll() {
+        renderStats();
+        renderUnits();
+        renderMutasi();
+        renderTrain();
+      }
+
+      /* ===== Event ===== */
+      [minYearsInput, minMonthsInput, mutasiSearch, unitFilter].forEach((el) =>
+        el.addEventListener("input", () => {
+          syncChips();
+          renderAll();
+        }),
+      );
+      trainSearch.addEventListener("input", renderTrain);
+      document.querySelectorAll("#yearPresets .chip").forEach((c) =>
+        c.addEventListener("click", () => {
+          const n = +c.dataset.total;
+          minYearsInput.value = Math.floor(n / 12);
+          minMonthsInput.value = n % 12;
+          syncChips();
+          renderAll();
+        }),
+      );
+      function syncChips() {
+        const n =
+          (parseInt(minYearsInput.value, 10) || 0) * 12 +
+          (parseInt(minMonthsInput.value, 10) || 0);
+        document
+          .querySelectorAll("#yearPresets .chip")
+          .forEach((c) => c.classList.toggle("active", +c.dataset.total === n));
+      }
+      $("unitSummary").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-unit]");
+        if (!b) return;
+        unitFilter.value =
+          unitFilter.value === b.dataset.unit ? "ALL" : b.dataset.unit;
+        renderAll();
+      });
+      document.querySelectorAll("th[data-sort]").forEach((h) =>
+        h.addEventListener("click", () => {
+          const k = h.dataset.sort;
+          sort = {
+            key: k,
+            dir: sort.key === k ? -sort.dir : k === "totalBulan" ? -1 : 1,
+          };
+          renderMutasi();
+        }),
+      );
+      document.querySelectorAll(".tab-btn").forEach((b) =>
+        b.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab-btn")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          currentTab = b.dataset.tab;
+          $("tabMutasi").classList.toggle("hidden", currentTab !== "mutasi");
+          $("tabPelatihan").classList.toggle(
+            "hidden",
+            currentTab !== "pelatihan",
+          );
+        }),
+      );
+      document.querySelectorAll("[data-train-filter]").forEach((c) =>
+        c.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-train-filter]")
+            .forEach((x) => x.classList.remove("active"));
+          c.classList.add("active");
+          trainFilter = c.dataset.trainFilter;
+          renderTrain();
+        }),
+      );
+      $("btnPrint").addEventListener("click", () => window.print());
+
+      /* ===== Ekspor: sheet Hasil + sheet Ringkasan ===== */
+      $("btnExportExcel").addEventListener("click", () => {
+        if (!allEmployees.length) return;
+        const wb = XLSX.utils.book_new(),
+          s = scope(),
+          t = threshold();
+        const unitLabel =
+          unitFilter.value === "ALL" ? "Semua unit" : unitFilter.value;
+        const base = [
+          ["File sumber", loadedFileName],
+          ["Unit", unitLabel],
+          ["Tanggal proses", new Date().toLocaleString("id-ID")],
+          ["Total pegawai (unit ini)", s.length],
+        ];
+        let rows, sum, name, fname;
+        if (currentTab === "mutasi") {
+          rows = mutasiData().map((e, i) => ({
+            NO: i + 1,
+            NAMA: e.nama,
+            NIP: e.nip,
+            GOLONGAN: e.golongan,
+            JABATAN: e.jabatan,
+            "TEMPAT TUGAS": e.tempatTugas,
+            "MASA KERJA (TAHUN)": e.tahun,
+            "MASA KERJA (BULAN)": e.bulan,
+            "TOTAL BULAN": e.totalBulan,
+            "STATUS MUTASI": "WAJIB / SIAP MUTASI",
+            "KELEBIHAN DARI BATAS":
+              e.over > 0 ? "+" + fmtDur(e.over) : "Tepat di batas",
+            "CATATAN DATA": e.incomplete
+              ? "Tahun/Bulan kosong (dihitung 0)"
+              : "",
+          }));
+          const ok = s.filter((e) => e.totalBulan >= t.total).length;
+          sum = [
+            ...base,
+            [
+              "Syarat masa kerja minimal",
+              `${fmtDur(t.total)} (${t.total} bulan)`,
+            ],
+            ["Memenuhi syarat mutasi", ok],
+            ["Belum memenuhi syarat", s.length - ok],
+            [
+              "Data masa kerja tidak lengkap",
+              s.filter((e) => e.incomplete).length,
+            ],
+            ["Baris ditampilkan di sheet Hasil", rows.length],
+          ];
+          name = "Hasil_Mutasi";
+          fname = `Hasil_Screening_Mutasi_Min_${t.y}Thn_${t.m}Bln.xlsx`;
+        } else {
+          const L = {
+            DEV: "PENGEMBANGAN",
+            BASIC: "DIKLAT DASAR SAJA",
+            NONE: "BELUM ADA",
+          };
+          rows = trainData().map((e, i) => ({
+            NO: i + 1,
+            NAMA: e.nama,
+            NIP: e.nip,
+            JABATAN: e.jabatan,
+            "TEMPAT TUGAS": e.tempatTugas,
+            "STATUS PELATIHAN": L[e.trainClass],
+            "MENGAJUKAN PELATIHAN": e.requested ? "YA" : "TIDAK",
+            "PERLU PELATIHAN": e.needsTraining ? "YA" : "TIDAK",
+            "RIWAYAT PELATIHAN": e.pelatihan,
+            HARAPAN: e.harapan,
+          }));
+          const c = (k) => s.filter((e) => e.trainClass === k).length;
+          sum = [
+            ...base,
+            ["Sudah pelatihan pengembangan", c("DEV")],
+            ["Hanya diklat dasar", c("BASIC")],
+            ["Belum ada riwayat", c("NONE")],
+            [
+              "Mengajukan pelatihan di Harapan",
+              s.filter((e) => e.requested).length,
+            ],
+            [
+              "Perlu / mengajukan pelatihan",
+              s.filter((e) => e.needsTraining).length,
+            ],
+            ["Kata diklat dasar", BASIC_WORDS.join(", ")],
+          ];
+          name = "Monitoring_Pelatihan";
+          fname = "Hasil_Monitoring_Pelatihan_ASN.xlsx";
+        }
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name);
+        const ws2 = XLSX.utils.aoa_to_sheet([["RINGKASAN", ""], ...sum]);
+        ws2["!cols"] = [{ wch: 36 }, { wch: 46 }];
+        XLSX.utils.book_append_sheet(wb, ws2, "Ringkasan");
+        XLSX.writeFile(wb, fname);
+      });
+    </script>
+  </body>
+</html>
